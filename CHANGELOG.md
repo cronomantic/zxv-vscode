@@ -1,5 +1,15 @@
 # Cambios / Changes
 
+## Sin publicar / Unreleased
+
+- Para ZX-V 0.13.0: el BASIC de la ROM colorea y explica `FREE` (los bytes
+  libres) y `SCROLL LINE` (subir el texto de la pantalla).
+
+---
+
+- For ZX-V 0.13.0: the ROM BASIC highlights and explains `FREE` (the free
+  bytes) and `SCROLL LINE` (scrolling the screen text up).
+
 ## 0.7.0
 
 - Con ZX-V 0.12.0: el núcleo web del panel y de «Publicar en la web», que

@@ -446,6 +446,11 @@
       "code": 197,
       "name": "ROTATE",
       "fn": false
+    },
+    {
+      "code": 198,
+      "name": "FREE",
+      "fn": true
     }
   ]
 }

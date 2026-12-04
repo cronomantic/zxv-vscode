@@ -1296,6 +1296,30 @@
     }
   },
   {
+    "keyword": "FREE",
+    "class": "function",
+    "zxv": true,
+    "anywhere": true,
+    "kind": {
+      "en": "function",
+      "es": "función"
+    },
+    "docs": {
+      "en": [
+        {
+          "title": "FREE",
+          "anchor": "free"
+        }
+      ],
+      "es": [
+        {
+          "title": "FREE",
+          "anchor": "free"
+        }
+      ]
+    }
+  },
+  {
     "keyword": "GO SUB",
     "class": "control",
     "zxv": false,
@@ -1741,8 +1765,8 @@
     "zxv": false,
     "anywhere": true,
     "kind": {
-      "en": "in INPUT, SAVE",
-      "es": "en INPUT, SAVE"
+      "en": "in INPUT, SAVE, SCROLL",
+      "es": "en INPUT, SAVE, SCROLL"
     },
     "docs": {
       "en": [
@@ -1753,6 +1777,10 @@
         {
           "title": "SAVE",
           "anchor": "save"
+        },
+        {
+          "title": "SCROLL",
+          "anchor": "scroll"
         }
       ],
       "es": [
@@ -1763,6 +1791,10 @@
         {
           "title": "SAVE",
           "anchor": "save"
+        },
+        {
+          "title": "SCROLL",
+          "anchor": "scroll"
         }
       ]
     }
