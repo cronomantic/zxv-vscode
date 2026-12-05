@@ -1,14 +1,20 @@
 # Cambios / Changes
 
-## Sin publicar / Unreleased
+## 0.8.0
 
-- Para ZX-V 0.13.0: el BASIC de la ROM colorea y explica `FREE` (los bytes
-  libres) y `SCROLL LINE` (subir el texto de la pantalla).
+- Con ZX-V 0.13.0: el núcleo web del panel y de «Publicar en la web», que
+  lleva el tiempo de la placa; el BASIC de la ROM colorea y explica `FREE`
+  (los bytes libres) y `SCROLL LINE` (subir el texto de la pantalla), y los
+  errores mientras escribes los conocen.
+- Con ZX Basic v1.19.0-zxv.9: las gramáticas, generadas desde esa versión.
 
 ---
 
-- For ZX-V 0.13.0: the ROM BASIC highlights and explains `FREE` (the free
-  bytes) and `SCROLL LINE` (scrolling the screen text up).
+- With ZX-V 0.13.0: the web core of the panel and of «Publish on the web»,
+  which keeps the board's time; the ROM BASIC highlights and explains `FREE`
+  (the free bytes) and `SCROLL LINE` (scrolling the screen text up), and the
+  live errors know them.
+- With ZX Basic v1.19.0-zxv.9: the grammars, generated from that version.
 
 ## 0.7.0
 
