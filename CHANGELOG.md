@@ -1,5 +1,21 @@
 # Cambios / Changes
 
+## 0.9.0
+
+- Con ZX-V 1.0.0: el núcleo web del panel y de «Publicar en la web», de la
+  primera versión con la especificación congelada; la ayuda del BASIC de la
+  ROM, al día con la referencia revisada (`LPRINT`, `MERGE` y los usos de
+  `STOP`, `PAUSE`, `CONTINUE` y `DIM` en otras órdenes).
+- Con ZX Basic v1.19.0-zxv.10: las gramáticas, generadas desde esa versión.
+
+---
+
+- With ZX-V 1.0.0: the web core of the panel and of «Publish on the web»,
+  from the first version with the frozen specification; the ROM BASIC help,
+  up to date with the reviewed reference (`LPRINT`, `MERGE`, and the uses of
+  `STOP`, `PAUSE`, `CONTINUE` and `DIM` in other statements).
+- With ZX Basic v1.19.0-zxv.10: the grammars, generated from that version.
+
 ## 0.8.0
 
 - Con ZX-V 0.13.0: el núcleo web del panel y de «Publicar en la web», que

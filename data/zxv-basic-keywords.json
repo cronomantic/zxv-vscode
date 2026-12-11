@@ -653,20 +653,28 @@
     "zxv": false,
     "anywhere": true,
     "kind": {
-      "en": "statement",
-      "es": "orden"
+      "en": "statement; in MUSIC",
+      "es": "orden; en MUSIC"
     },
     "docs": {
       "en": [
         {
           "title": "CONTINUE",
           "anchor": "continue"
+        },
+        {
+          "title": "MUSIC",
+          "anchor": "music"
         }
       ],
       "es": [
         {
           "title": "CONTINUE",
           "anchor": "continue"
+        },
+        {
+          "title": "MUSIC",
+          "anchor": "music"
         }
       ]
     }
@@ -837,20 +845,28 @@
     "zxv": false,
     "anywhere": true,
     "kind": {
-      "en": "statement",
-      "es": "orden"
+      "en": "statement; in MAP",
+      "es": "orden; en MAP"
     },
     "docs": {
       "en": [
         {
           "title": "DIM",
           "anchor": "dim"
+        },
+        {
+          "title": "MAP DIM",
+          "anchor": "map-dim-map-poke"
         }
       ],
       "es": [
         {
           "title": "DIM",
           "anchor": "dim"
+        },
+        {
+          "title": "MAP DIM",
+          "anchor": "map-dim-map-poke"
         }
       ]
     }
@@ -2469,20 +2485,28 @@
     "zxv": false,
     "anywhere": true,
     "kind": {
-      "en": "statement",
-      "es": "orden"
+      "en": "statement; in MUSIC",
+      "es": "orden; en MUSIC"
     },
     "docs": {
       "en": [
         {
           "title": "PAUSE",
           "anchor": "pause"
+        },
+        {
+          "title": "MUSIC",
+          "anchor": "music"
         }
       ],
       "es": [
         {
           "title": "PAUSE",
           "anchor": "pause"
+        },
+        {
+          "title": "MUSIC",
+          "anchor": "music"
         }
       ]
     }
@@ -3493,20 +3517,44 @@
     "zxv": false,
     "anywhere": true,
     "kind": {
-      "en": "statement",
-      "es": "orden"
+      "en": "statement; in MUSIC, SFX, SAMPLE",
+      "es": "orden; en MUSIC, SFX, SAMPLE"
     },
     "docs": {
       "en": [
         {
           "title": "STOP",
           "anchor": "stop"
+        },
+        {
+          "title": "MUSIC",
+          "anchor": "music"
+        },
+        {
+          "title": "SFX",
+          "anchor": "sfx"
+        },
+        {
+          "title": "SAMPLE",
+          "anchor": "sample"
         }
       ],
       "es": [
         {
           "title": "STOP",
           "anchor": "stop"
+        },
+        {
+          "title": "MUSIC",
+          "anchor": "music"
+        },
+        {
+          "title": "SFX",
+          "anchor": "sfx"
+        },
+        {
+          "title": "SAMPLE",
+          "anchor": "sample"
         }
       ]
     }

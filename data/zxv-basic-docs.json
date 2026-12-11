@@ -268,7 +268,7 @@
     "lprint-llist": {
       "title": "LPRINT, LLIST",
       "syntax": "LPRINT [items]\nLLIST [#stream [, | ;]] [line]",
-      "summary": "Like `PRINT` and `LIST`, but to the **printer**. ZX-V has no paper printer: the printer is the text file `printer.txt` at the root of the SD card, and everything printed is added to its end, line by line (what is left of the last one is written when the program stops). Colours and `AT` (except its column) are ignored. Lines are up to 64 characters long (32 in mode 0). Characters that are not ASCII are written as `?` (the pound sign as `#`, the © as `c`), and keywords as words. If there is no card, what is printed is lost with no error."
+      "summary": "Like `PRINT` and `LIST`, but to the **printer**. ZX-V has no paper printer: the printer is the text file `printer.txt` at the root of the SD card, and everything printed is added to its end, line by line (what is left of the last one is written when the program stops). Colours and `AT` (except its column) are ignored. Lines have as many characters as the page has columns, up to 64. Characters that are not ASCII are written as `?` (the pound sign as `#`, the © as `c`), and keywords as words. If there is no card, what is printed is lost with no error."
     },
     "map": {
       "title": "MAP",
@@ -283,7 +283,7 @@
     "merge": {
       "title": "MERGE",
       "syntax": "MERGE name$",
-      "summary": "Adds the lines of a saved program to the one in memory; lines with the same number are replaced. The same goes for the variables, as on the Spectrum: those in the file replace the ones with the same name, and the others stay. It works with a `.zvb`, a program from a tape (`.tap`, `.tzx`) and a [listing in text](https://github.com/cronomantic/ZX-V/blob/main/docs/en/basic/reference.md#listings-in-text) (`.bas`, which has no variables); without an extension they are tried in that order. It does not start the program even if it was saved with `LINE`, and it can be undone with the editor's **Undo** option."
+      "summary": "Adds the lines of a saved program to the one in memory; lines with the same number are replaced. The same goes for the variables, as on the Spectrum: those in the file replace the ones with the same name, and the others stay. It works with a `.zvb`, a program from a tape (`.tap`, `.tzx`) and a [listing in text](https://github.com/cronomantic/ZX-V/blob/main/docs/en/basic/reference.md#listings-in-text) (`.bas`, which has no variables); without an extension `.zvb`, `.tap` and `.bas` are tried, in that order (a `.tzx`, with its extension). It does not start the program even if it was saved with `LINE`, and it can be undone with the editor's **Undo** option."
     },
     "mkdir-rmdir": {
       "title": "MKDIR, RMDIR",
@@ -835,7 +835,7 @@
     "lprint-llist": {
       "title": "LPRINT, LLIST",
       "syntax": "LPRINT [elementos]\nLLIST [#stream [, | ;]] [línea]",
-      "summary": "Como `PRINT` y `LIST`, pero a la **impresora**. ZX-V no tiene impresora de papel: la impresora es el fichero de texto `printer.txt` de la raíz de la tarjeta SD, y todo lo que se imprime se añade al final, línea a línea (lo que queda de la última se escribe al pararse el programa). Se ignoran los colores y `AT` (salvo su columna). Las líneas tienen hasta 64 caracteres (32 en el modo 0). Los caracteres que no son ASCII se escriben como `?` (la libra, como `#`; el ©, como `c`), y las palabras clave, como palabras. Si no hay tarjeta, lo impreso se pierde sin dar error."
+      "summary": "Como `PRINT` y `LIST`, pero a la **impresora**. ZX-V no tiene impresora de papel: la impresora es el fichero de texto `printer.txt` de la raíz de la tarjeta SD, y todo lo que se imprime se añade al final, línea a línea (lo que queda de la última se escribe al pararse el programa). Se ignoran los colores y `AT` (salvo su columna). Las líneas tienen tantos caracteres como columnas tenga la página, hasta 64. Los caracteres que no son ASCII se escriben como `?` (la libra, como `#`; el ©, como `c`), y las palabras clave, como palabras. Si no hay tarjeta, lo impreso se pierde sin dar error."
     },
     "map": {
       "title": "MAP",
@@ -850,7 +850,7 @@
     "merge": {
       "title": "MERGE",
       "syntax": "MERGE nombre$",
-      "summary": "Añade las líneas de un programa grabado al que hay en la memoria; las líneas con el mismo número se sustituyen. Con las variables pasa lo mismo, como en el Spectrum: las del fichero sustituyen a las que tienen el mismo nombre y las demás se quedan. Vale con un `.zvb`, un programa de una cinta (`.tap`, `.tzx`) y un [listado en texto](https://github.com/cronomantic/ZX-V/blob/main/docs/es/basic/reference.md#listados-en-texto) (`.bas`, que no lleva variables); sin extensión se prueba en ese orden. No arranca el programa aunque se grabara con `LINE`, y se puede deshacer con la opción **Deshacer** del editor."
+      "summary": "Añade las líneas de un programa grabado al que hay en la memoria; las líneas con el mismo número se sustituyen. Con las variables pasa lo mismo, como en el Spectrum: las del fichero sustituyen a las que tienen el mismo nombre y las demás se quedan. Vale con un `.zvb`, un programa de una cinta (`.tap`, `.tzx`) y un [listado en texto](https://github.com/cronomantic/ZX-V/blob/main/docs/es/basic/reference.md#listados-en-texto) (`.bas`, que no lleva variables); sin extensión se prueban `.zvb`, `.tap` y `.bas`, en ese orden (un `.tzx`, con su extensión). No arranca el programa aunque se grabara con `LINE`, y se puede deshacer con la opción **Deshacer** del editor."
     },
     "mkdir-rmdir": {
       "title": "MKDIR, RMDIR",
