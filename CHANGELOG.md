@@ -1,5 +1,15 @@
 # Cambios / Changes
 
+## 1.0.0
+
+- La versión 1.0, a la par que ZX-V 1.0.0 y ZX Basic v1.19.0-zxv.10. Lleva lo
+  mismo que la 0.9.0.
+
+---
+
+- Version 1.0, alongside ZX-V 1.0.0 and ZX Basic v1.19.0-zxv.10. It has the
+  same as 0.9.0.
+
 ## 0.9.0
 
 - Con ZX-V 1.0.0: el núcleo web del panel y de «Publicar en la web», de la
