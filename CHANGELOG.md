@@ -1,5 +1,19 @@
 # Cambios / Changes
 
+## 1.0.1
+
+- Con ZX-V 1.0.1: el núcleo web del panel y de «Publicar en la web», con los
+  dos defectos del editor del BASIC corregidos (Enter en una línea sin
+  cambios abre una línea nueva debajo, y Ctrl+Fin ya no deja la máquina
+  parada con un listado largo).
+
+---
+
+- With ZX-V 1.0.1: the web core of the panel and of «Publish on the web»,
+  with the two defects of the BASIC editor fixed (Enter on a line you have
+  not changed opens a new line below it, and Ctrl+End no longer freezes the
+  machine with a long listing).
+
 ## 1.0.0
 
 - La versión 1.0, a la par que ZX-V 1.0.0 y ZX Basic v1.19.0-zxv.10. Lleva lo
