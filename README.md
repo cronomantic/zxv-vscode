@@ -159,6 +159,10 @@ the panel copies the program and the files of its folder (`.gfx`, `.zxm`, `.pt3`
 `.afb`, `.wav`...) to its card, loads it with `LOAD` and loads it again when you
 rebuild it or save the `.bas`. The panel card is kept between sessions, and
 so is the editor's key click if you turn it off in its EDIT menu (ZX-V 0.9).
+With the mouse over the picture, the bar says where it points, with the
+numbers to type: `AT 10,5 · x,y 43,85 · PLOT 43,90` (the row and the column in
+characters, the pixel from the top and the same pixel as `PLOT` counts it,
+from the bottom; ZX-V 1.1).
 
 ### Publishing on the web
 
@@ -168,7 +172,9 @@ with the SDK's `sdk/tools/mkweb.py` and the web core the extension carries.
 It builds the program and uses the `game.json` of the project folder; the
 first time it creates it with the program, the files it loads (`.gfx`,
 `.zxm`, `.pt3`, `.afb`, `.wav`...) and the title, so you can change the language, the
-border or the touch controls. It leaves the page in `web/` and a
+border or the touch controls. For a game with a version in each language,
+`start_en` and `title_en` in `game.json` give the program (one of its
+`files`) and the title used when the page is in English (ZX-V 1.1). It leaves the page in `web/` and a
 `NAME-web.zip` to upload to itch.io, and opens it in the browser if you want.
 
 ### Previews

@@ -86,6 +86,7 @@ export class EmulatorPanel implements vscode.Disposable {
     private debug: BoxWrites | undefined;
     private readonly debugListeners = new Set<(e: DebugEvent) => void>();
     private readonly requests = new Map<number, (box: Uint8Array | undefined) => void>();
+    private readonly pointerRequests = new Map<number, (text: string | undefined) => void>();
     private nextRequest = 1;
     private disposed = false;
 
@@ -131,6 +132,8 @@ export class EmulatorPanel implements vscode.Disposable {
         this.debugListeners.forEach(f => f({ event: 'closed' }));
         this.requests.forEach(r => r(undefined));
         this.requests.clear();
+        this.pointerRequests.forEach(r => r(undefined));
+        this.pointerRequests.clear();
         clearTimeout(this.reloadTimer);
         this.watchers.forEach(w => w.dispose());
         this.subs.forEach(s => s.dispose());
@@ -145,6 +148,18 @@ export class EmulatorPanel implements vscode.Disposable {
     /* Para las pruebas: pulsa estas teclas (códigos HID) en la máquina. */
     keys(hids: number[]): void {
         void this.panel.webview.postMessage({ type: 'keys', keys: hids });
+    }
+
+    /* Para las pruebas: el ratón del PC en (x, y) del cuadro de 640 x 480 (o
+     * fuera, con x < 0) y el texto que queda en la barra. */
+    pointer(x: number, y: number): Promise<string | undefined> {
+        const id = this.nextRequest++;
+        return new Promise(resolve => {
+            if (this.disposed)
+                return resolve(undefined);
+            this.pointerRequests.set(id, resolve);
+            void this.panel.webview.postMessage({ type: 'pointer', id, x, y });
+        });
     }
 
     /* Las preferencias de la máquina que guarda la extensión. */
@@ -258,6 +273,12 @@ export class EmulatorPanel implements vscode.Disposable {
         case 'dbg-box': {
             const box = Uint8Array.from(m.box as number[]);
             this.debugListeners.forEach(f => f({ box }));
+            break;
+        }
+        case 'pointer-res': {
+            const r = this.pointerRequests.get(m.id as number);
+            this.pointerRequests.delete(m.id as number);
+            r?.(String(m.text));
             break;
         }
         case 'dbg-res': {

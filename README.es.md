@@ -161,6 +161,10 @@ ficheros de su carpeta (`.gfx`, `.zxm`, `.pt3`, `.afb`, `.wav`...), lo carga con
 cuando lo recompilas o guardas el `.bas`, lo vuelve a cargar. La tarjeta del
 panel se guarda entre sesiones, y también el clic de las teclas del editor si
 lo quitas en su menú EDIT (ZX-V 0.9).
+Con el ratón sobre la imagen, la barra dice a qué punto señala, con los
+números que se teclean: `AT 10,5 · x,y 43,85 · PLOT 43,90` (la fila y la
+columna en caracteres, el píxel desde arriba y el mismo píxel como lo cuenta
+`PLOT`, desde abajo; ZX-V 1.1).
 
 ### Publicar en la web
 
@@ -170,7 +174,9 @@ con `sdk/tools/mkweb.py` del SDK y el núcleo web que lleva la extensión.
 Compila el programa y usa el `game.json` de la carpeta del proyecto; la
 primera vez lo crea con el programa, los ficheros que carga (`.gfx`,
 `.zxm`, `.pt3`, `.afb`, `.wav`...) y el título, para que puedas cambiar el idioma, el borde
-o los controles táctiles. Deja la página en `web/` y un `NOMBRE-web.zip`
+o los controles táctiles. Para un juego con una versión en cada lengua,
+`start_en` y `title_en` en `game.json` dan el programa (uno de sus
+`files`) y el título que se usan cuando la página está en inglés (ZX-V 1.1). Deja la página en `web/` y un `NOMBRE-web.zip`
 para subirlo a itch.io, y la abre en el navegador si quieres.
 
 ### Vistas previas

@@ -25,6 +25,7 @@ export interface ZxvApi {
     panelStatus(): PanelStatus | undefined;
     onPanelStatus(f: (s: PanelStatus) => void): vscode.Disposable | undefined;
     panelKeys(hids: number[]): void;
+    panelPointer(x: number, y: number): Promise<string | undefined> | undefined;
     machinePrefs(): number;
     debugError(): string | undefined;
     previewStatus(uri: vscode.Uri): Record<string, unknown> | undefined;
@@ -84,6 +85,7 @@ export function activate(ctx: vscode.ExtensionContext): ZxvApi {
         panelStatus: () => EmulatorPanel.current?.status,
         onPanelStatus: f => EmulatorPanel.current?.onStatus(f),
         panelKeys: hids => EmulatorPanel.current?.keys(hids),
+        panelPointer: (x, y) => EmulatorPanel.current?.pointer(x, y),
         machinePrefs: () => EmulatorPanel.prefs(ctx),
         debugError: lastError,
         previewStatus: uri => previewStatus.get(uri.toString()),

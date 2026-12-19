@@ -1,5 +1,31 @@
 # Cambios / Changes
 
+## 1.1.0
+
+- Con ZX-V 1.1.0 y ZX Basic v1.19.0-zxv.11: el núcleo web del panel y de
+  «Publicar en la web», con el ratón corregido: la rueda giraba de más y el
+  puntero del programa podía quedarse lejos del del PC al salir de la imagen
+  y volver.
+- El panel del emulador: con el ratón sobre la imagen, la barra dice a qué
+  punto señala, con los números que se teclean
+  (`AT 10,5 · x,y 43,85 · PLOT 43,90`), como la app y la web de ZX-V 1.1.
+- «Publicar en la web»: un juego con una versión en cada lengua, con
+  `start_en` y `title_en` en `game.json` (el programa y el título de la
+  página en inglés).
+
+---
+
+- With ZX-V 1.1.0 and ZX Basic v1.19.0-zxv.11: the web core of the panel and
+  of «Publish on the web», with the mouse fixed: the wheel turned too much,
+  and the program's pointer could end up away from the PC's one after leaving
+  the picture and coming back.
+- The emulator panel: with the mouse over the picture, the bar says where it
+  points, with the numbers to type (`AT 10,5 · x,y 43,85 · PLOT 43,90`), like
+  the app and the web version of ZX-V 1.1.
+- «Publish on the web»: a game with a version in each language, with
+  `start_en` and `title_en` in `game.json` (the program and the title of the
+  page in English).
+
 ## 1.0.1
 
 - Con ZX-V 1.0.1: el núcleo web del panel y de «Publicar en la web», con los

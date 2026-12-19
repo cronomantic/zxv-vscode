@@ -245,6 +245,20 @@ function suite(): void {
             assert.strictEqual(s.program, 'stardust.zxv');
         });
 
+        /* Las coordenadas del ratón en la barra (ZX-V 1.1), con el BASIC: en
+         * el centro del cuadro de 640 x 480, «BASIC · AT f,c · x,y px,py ·
+         * PLOT px,y» (los números dependen del modo); fuera de la imagen, solo
+         * el estado. */
+        it('las coordenadas del ratón en la barra', async () => {
+            const a = await api();
+            await vscode.commands.executeCommand('zxv.openEmulator');
+            await until('el BASIC del panel', () => a.panelStatus()?.state === 'basic', 60000);
+            const inside = await a.panelPointer(320, 240);
+            assert.match(inside ?? '', /^BASIC · AT \d+,\d+ · x,y \d+,\d+ · PLOT \d+,\d+$/, inside);
+            assert.strictEqual(await a.panelPointer(-1, -1), 'BASIC');
+            await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+        });
+
         it('hello (C)', async () => {
             const s = await runs('sdk/examples/hello/hello.c');
             assert.strictEqual(s.program, 'hello.zxv');
