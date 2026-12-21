@@ -1,5 +1,23 @@
 # Cambios / Changes
 
+## 1.2.0
+
+- Con ZX-V 1.2.0: el núcleo web del panel y de «Publicar en la web», con
+  los tiempos de la placa. Los programas van en el panel a la velocidad de
+  la máquina real: los ciclos, medidos en la placa instrucción a
+  instrucción; la subida a la memoria de sonido tarda lo que en la placa
+  (antes acababa en la imagen siguiente), y `cm.push`, `cm.pop` y
+  `cm.popret` cuestan un ciclo por registro.
+
+---
+
+- With ZX-V 1.2.0: the web core of the panel and of «Publish on the web»,
+  with the timing of the board. Programs run in the panel at the speed of
+  the real machine: the cycles, measured on the board instruction by
+  instruction; an upload to the sound memory takes as long as on the board
+  (it used to finish in the next frame), and `cm.push`, `cm.pop` and
+  `cm.popret` cost one cycle per register.
+
 ## 1.1.0
 
 - Con ZX-V 1.1.0 y ZX Basic v1.19.0-zxv.11: el núcleo web del panel y de
