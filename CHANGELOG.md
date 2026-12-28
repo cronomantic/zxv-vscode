@@ -1,5 +1,34 @@
 # Cambios / Changes
 
+## 1.3.0
+
+- Con ZX-V 1.3.0: el núcleo web del panel y de «Publicar en la web», con el
+  registro `AY_ATTEN` (bajar la música de los AY por debajo de los efectos)
+  y con la ROM que repone el sonido cuando un programa nativo acaba y con
+  `NEW`.
+- La ayuda del BASIC al pasar el ratón, al día con la referencia de la 1.3.0
+  (`INKEY$`, `LOAD` y `NEW`).
+- Con las herramientas de ZX-V 1.3.0, ejecutar en la placa un programa
+  pequeño ya no espera 30 segundos para acabar con un error con el programa
+  en marcha: el defecto estaba en `zxv-link run --pc`. Actualiza todas las
+  herramientas de ZX-V a la vez: un `zxv-link` de la 1.2.0 que se quede en
+  marcha mientras uno nuevo habla con la misma máquina por Wi-Fi deja de
+  recibir respuesta.
+
+---
+
+- With ZX-V 1.3.0: the web core of the panel and of «Publish on the web»,
+  with the `AY_ATTEN` register (lowering the AY music under the effects) and
+  with the ROM putting the sound back when a native program ends and with
+  `NEW`.
+- The BASIC help on hover, up to date with the 1.3.0 reference (`INKEY$`,
+  `LOAD` and `NEW`).
+- With the ZX-V 1.3.0 tools, running a small program on the board no longer
+  waits 30 seconds and ends with an error with the program already running:
+  the defect was in `zxv-link run --pc`. Update all the ZX-V tools together:
+  a `zxv-link` from 1.2.0 left running while a new one talks to the same
+  machine over Wi-Fi stops getting answers.
+
 ## 1.2.0
 
 - Con ZX-V 1.2.0: el núcleo web del panel y de «Publicar en la web», con
