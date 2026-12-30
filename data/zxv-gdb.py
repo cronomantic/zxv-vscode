@@ -7,6 +7,9 @@
 # dirección de vuelta y sp el de quien llama: con eso le basta para poner ahí
 # la parada y seguir. Más adentro de la ROM, ra ya puede ser otra: solo se usa
 # si apunta detrás de una llamada del programa.
+#
+# Es el sdk/tools/zxv-gdb.py de ZX-V, aquí para que valga con cualquier SDK:
+# un cambio va en los dos.
 import gdb
 from gdb.unwinder import Unwinder, register_unwinder
 
@@ -35,6 +38,8 @@ class _RomUnwinder(Unwinder):
     def __call__(self, pending):
         pc = int(pending.read_register('pc')) & 0xFFFFFFFF
         if not ROM[0] <= pc < ROM[1]:
+            return None
+        if gdb.block_for_pc(pc) is not None:    # con los símbolos de la ROM, GDB sabe solo
             return None
         ra = int(pending.read_register('ra')) & 0xFFFFFFFF
         try:
