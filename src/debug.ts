@@ -83,6 +83,16 @@ function bankCommands(script: string | undefined): { postRemoteConnectCommands?:
         : {};
 }
 
+/* Lo que se le manda a GDB al conectar: el script que le enseña a volver de
+ * la ROM (sin él, pasar por encima de una llamada al sistema se pierde
+ * dentro), y el de los bancos si hacen falta. Un GDB sin Python depura igual,
+ * sin lo primero. */
+function connectCommands(script: string | undefined): object[] {
+    const rom = path.join(__dirname, '..', '..', 'data', 'zxv-gdb.py');
+    return [{ text: banks.sourceCommand(rom), description: 'ZX-V: volver de la ROM', ignoreFailures: true },
+        ...(bankCommands(script).postRemoteConnectCommands ?? [])];
+}
+
 /* "type": "zxv" → cppdbg. */
 class ZxvDebugProvider implements vscode.DebugConfigurationProvider {
     provideDebugConfigurations(): vscode.DebugConfiguration[] {
@@ -151,7 +161,7 @@ class ZxvDebugProvider implements vscode.DebugConfigurationProvider {
             stopAtEntry: z.stopAtEntry ?? false,
             externalConsole: false,
             setupCommands: [{ text: '-enable-pretty-printing', ignoreFailures: true }],
-            ...bankCommands(script),
+            postRemoteConnectCommands: connectCommands(script),
             zxvEmulatorId: id,
         };
     }

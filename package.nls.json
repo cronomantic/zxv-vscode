@@ -1,4 +1,5 @@
 {
+  "language.asm": "RISC-V assembly (ZX-V)",
   "command.newProject": "New project",
   "command.build": "Build",
   "command.run": "Run in zxv-sdl",

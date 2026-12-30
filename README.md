@@ -4,7 +4,7 @@
 
 Program [ZX-V](https://zx-v.org/) from VS Code: both
 BASICs with colours and snippets, build and run with the ZX-V tools, the
-emulator inside the editor and C debugging with GDB.
+emulator inside the editor and C and assembly debugging with GDB.
 
 ![A ROM BASIC program running in the emulator panel, next to its code](images/screenshots/emulator.en.png)
 
@@ -91,17 +91,30 @@ folder ready for F5:
 | Kind | What it brings |
 |---|---|
 | C | `main.c`, the `Makefile` of the SDK guide (with `OPT=-Og` to debug), `launch.json` with the "ZX-V: GDB" configuration and `c_cpp_properties.json` with the SDK headers for IntelliSense. If it does not know where the SDK is, it asks (and can save it in `zxv.sdkPath`). |
+| RISC-V assembly | The same as the C one, with `main.S` instead of `main.c`: a short program that calls the system routines with `ZXV_CALL`. The `Makefile` builds every `.S` in the folder (and every `.c`, if there are any: you can mix them) and links with the SDK's `zxv.ld`. |
 | ZX-V ROM BASIC | `NAME.bas` with line numbers and `zxv.basicDialect` in the folder |
 | ZX Basic | `NAME.bas` with `#include <zxv.bas>` and a 60 frames per second loop with double buffer |
 
 Then it opens it (in this window, in a new one or added to the workspace)
 with the main file in view.
 
+In an assembly project, `.S` files open as **RISC-V assembly (ZX-V)**
+(`zxv-asm`): colours for the instructions of the ZX-V processor, the
+registers, the directives, the preprocessor and the `ZXV_` names of `zxv.h`,
+and breakpoints with a click in the margin. It comes from
+`files.associations` in the project's `.vscode/settings.json`: the `.S` files
+of your other folders stay as they were. To use it in a folder of your own
+(the SDK one, for instance), put the same in its settings:
+
+```json
+"files.associations": { "*.S": "zxv-asm" }
+```
+
 ### Build and run
 
 | Command | What it does |
 |---|---|
-| **ZX-V: Build** | C: `make` in the `Makefile` folder (passing `SDK=` from `zxv.sdkPath`). In the SDK, a file in `examples/NAME/` builds only `build/NAME.zxv`. ZX Basic: `zxbc --arch=zxv -o NAME.zxv`. |
+| **ZX-V: Build** | C and assembly: `make` in the `Makefile` folder (passing `SDK=` from `zxv.sdkPath`). In the SDK, a file in `examples/NAME/` builds only `build/NAME.zxv`. ZX Basic: `zxbc --arch=zxv -o NAME.zxv`. |
 | **ZX-V: Run in zxv-sdl** (F5 in ROM BASIC) | Builds if needed and opens the program in `zxv-sdl`, with its folder as SD card: `--sd FOLDER --type 'LOAD "program.zxv"'` (plus `: RUN` for a listing). |
 | **ZX-V: Run in the editor** | The same, in the emulator panel. |
 | **ZX-V: Run on the board** | The same, on the real machine: it sends the program and the files of its folder to the card through the board's J5 header, with a 3.3 V USB-serial adapter and `zxv-link` (ZX-V 0.10 or later; [how to connect it](https://github.com/cronomantic/ZX-V/blob/main/docs/en/hardware/firmware.md#loading-programs-from-the-pc-j5)). What is already on the card, unchanged, is not sent again. The port, `zxv.boardPort`: if empty, it is chosen the first time. |
@@ -113,8 +126,8 @@ Spectrum tape (`.tap`, `.tzx`). If a `.zvb` or `.tap` was saved without
 `LINE`, it starts with `GO TO 0` after `LOAD`, which keeps the variables
 saved with it (`RUN` would clear them).
 
-`gcc`, linker and `zxbc` errors go to the Problems panel (problem matchers
-`$zxv-gcc`, `$zxv-ld` and `$zxbc`). There are also `"type": "zxv"` tasks for
+`gcc`, assembler, linker and `zxbc` errors go to the Problems panel (problem
+matchers `$zxv-gcc`, `$zxv-ld` and `$zxbc`). There are also `"type": "zxv"` tasks for
 `tasks.json`:
 
 ```json
@@ -195,7 +208,7 @@ Opening a game file shows or plays it, instead of its bytes:
 They load again when the file is saved (from `zxv-gfx` or `zxv-tracker`,
 for example). To see the bytes, **Reopen Editor With...** > Text Editor.
 
-### Debugging C with GDB
+### Debugging C and assembly with GDB
 
 The emulator is the GDB server (`zxv-sdl --gdb PORT`) and the debugger is the
 one in Microsoft's [C/C++](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools)
@@ -214,6 +227,12 @@ It builds with `make`, starts `zxv-sdl` with `--gdb` and the `.zxv` next to
 the `.elf`, and connects GDB (`cppdbg` with `miDebuggerServerAddress`). When
 you stop, the emulator closes. To see variables step by step, build with
 `-Og` (`EXTRA_CFLAGS=-Og` in `zxv.makeArgs`).
+
+"Step Over" (F10) goes over the system calls (`zxv_cls`, `ZXV_CALL`...), which
+are in the ROM: the extension gives GDB a script (`data/zxv-gdb.py`) so that
+it knows how to come back from it. In assembly, start the labels inside a
+routine with `.L` (`.Lloop:`): GDB takes the others for functions, and F10
+gets lost when going from one to the next.
 
 ![Stopped at a breakpoint in a C program, with its local variables and call stack](images/screenshots/debug.en.png)
 

@@ -316,6 +316,42 @@ function suite(): void {
             await vscode.commands.executeCommand('workbench.action.closeAllEditors');
         });
 
+        it('ensamblador: main.S, con su lenguaje; compila, se ejecuta y un error sale en su línea', async () => {
+            const dir = await create('asm', 'prueba-asm');
+            for (const f of ['main.S', 'Makefile', '.gitignore', '.vscode/launch.json', '.vscode/c_cpp_properties.json'])
+                assert.ok(fs.existsSync(path.join(dir, f)), f);
+            /* La asociación va en la carpeta del proyecto, que aquí no es la
+             * de trabajo: se mira el fichero y se pone el lenguaje a mano. */
+            const settings = JSON.parse(fs.readFileSync(path.join(dir, '.vscode/settings.json'), 'utf8'));
+            assert.deepStrictEqual(settings['files.associations'], { '*.S': 'zxv-asm' });
+            assert.ok((await vscode.languages.getLanguages()).includes('zxv-asm'));
+            const main = path.join(dir, 'main.S');
+            assert.doesNotMatch(fs.readFileSync(main, 'utf8'), /\{\{/);
+            const doc = await vscode.languages.setTextDocumentLanguage(
+                await vscode.workspace.openTextDocument(vscode.Uri.file(main)), 'zxv-asm');
+            await vscode.window.showTextDocument(doc);
+            await vscode.commands.executeCommand('zxv.build');
+            assert.ok(fs.existsSync(path.join(dir, 'prueba-asm.zxv')), 'no está prueba-asm.zxv');
+            const a = await api();
+            await vscode.commands.executeCommand('zxv.runInPanel');
+            const s = await until('prueba-asm en marcha', () => (a.panelStatus()?.state === 'running' ? a.panelStatus() : undefined), 90000);
+            assert.strictEqual(s.program, 'prueba-asm.zxv');
+
+            /* «main.S:N: Error: ...»: con mayúscula y sin columna. */
+            const good = fs.readFileSync(main, 'utf8');
+            fs.writeFileSync(main, good + '    lx a0, 3\n');
+            const line = good.split('\n').length - 1;
+            await Promise.resolve(vscode.commands.executeCommand('zxv.build', vscode.Uri.file(main))).catch(() => undefined);
+            const d = await until('el error del ensamblador', () => vscode.languages.getDiagnostics(vscode.Uri.file(main))
+                .find(x => /unrecognized opcode/.test(x.message)), 30000);
+            assert.strictEqual(d.range.start.line, line);
+            assert.strictEqual(d.severity, vscode.DiagnosticSeverity.Error);
+            fs.writeFileSync(main, good);
+            await vscode.commands.executeCommand('zxv.build', vscode.Uri.file(main));
+            await until('sin errores', () => (vscode.languages.getDiagnostics(vscode.Uri.file(main)).length ? undefined : true), 30000);
+            await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+        });
+
         it('BASIC de la ROM: se abre como tal y no tiene errores', async () => {
             const dir = await create('basic', 'prueba-rom');
             const rel = path.relative(ws(), path.join(dir, 'prueba-rom.bas'));
@@ -506,11 +542,68 @@ function suite(): void {
                  * GDB lo pone en la siguiente que sí, dentro de main. */
                 assert.strictEqual(top.name.replace(/\(.*/, ''), 'main');
                 assert.ok(top.line >= line + 1, String(top.line));
+                /* Pasar por encima de las llamadas al sistema (que están en la
+                 * ROM, sin símbolos) sigue en main (data/zxv-gdb.py). */
+                for (let i = 0; i < 3; i++) {
+                    const threadId = stopped!.threadId ?? 1;
+                    stopped = undefined;
+                    await session.customRequest('next', { threadId });
+                    await until('el paso', () => stopped, 30000);
+                    const f = (await session.customRequest('stackTrace', { threadId })).stackFrames[0];
+                    assert.strictEqual(f.name.replace(/\(.*/, ''), 'main');
+                }
                 await vscode.debug.stopDebugging(session);
             } finally {
                 tracker.dispose();
                 vscode.debug.removeBreakpoints(vscode.debug.breakpoints);
                 await cfg.update('makeArgs', undefined, vscode.ConfigurationTarget.Workspace);
+            }
+        });
+
+        it('ensamblador: para en un punto de ruptura de main.S y da un paso', async () => {
+            const parent = path.join(ws(), 'nuevos');
+            fs.rmSync(path.join(parent, 'depura-asm'), { recursive: true, force: true });
+            const dir = await vscode.commands.executeCommand<string>('zxv.newProject',
+                { kind: 'asm', name: 'depura-asm', parent, sdk: path.join(ws(), 'sdk'), open: 'none' });
+            const src = vscode.Uri.file(path.join(dir, 'main.S'));
+            const line = fs.readFileSync(src.fsPath, 'utf8').split('\n').findIndex(l => /li s0, 0/.test(l));
+            assert.ok(line > 0);
+            vscode.debug.addBreakpoints([new vscode.SourceBreakpoint(new vscode.Location(src, new vscode.Position(line, 0)))]);
+            const stops: { threadId?: number }[] = [];
+            const tracker = vscode.debug.registerDebugAdapterTrackerFactory('cppdbg', {
+                createDebugAdapterTracker: () => ({
+                    onDidSendMessage: (m: { type: string; event?: string; body?: { threadId?: number } }) => {
+                        if (m.type === 'event' && m.event === 'stopped')
+                            stops.push(m.body ?? {});
+                    },
+                }),
+            });
+            try {
+                const ok = await vscode.debug.startDebugging(vscode.workspace.workspaceFolders![0], {
+                    type: 'zxv', request: 'launch', name: 'ZX-V: GDB (ensamblador)',
+                    program: '${workspaceFolder}/nuevos/depura-asm/depura-asm.elf',
+                });
+                assert.ok(ok, `no empieza la depuración: ${(await api()).debugError()}`);
+                await until('la parada en el punto de ruptura', () => stops[0], 60000);
+                const session = vscode.debug.activeDebugSession!;
+                const threadId = stops[0].threadId ?? 1;
+                const top = async () => (await session.customRequest('stackTrace', { threadId })).stackFrames[0];
+                let f = await top();
+                assert.strictEqual(path.basename(f.source?.path ?? ''), 'main.S');
+                assert.strictEqual(f.line, line + 1);
+                /* La etiqueta no tiene código; el quinto paso pasa por encima
+                 * de ZXV_CALL(ZXV_API_PLOT), que está en la ROM. */
+                for (let i = 1; i <= 5; i++) {
+                    await session.customRequest('next', { threadId });
+                    await until(`el paso ${i}`, () => stops[i], 30000);
+                    f = await top();
+                    assert.strictEqual(path.basename(f.source?.path ?? ''), 'main.S');
+                    assert.strictEqual(f.line, line + 2 + i);
+                }
+                await vscode.debug.stopDebugging(session);
+            } finally {
+                tracker.dispose();
+                vscode.debug.removeBreakpoints(vscode.debug.breakpoints);
             }
         });
 

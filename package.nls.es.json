@@ -1,4 +1,5 @@
 {
+  "language.asm": "Ensamblador RISC-V (ZX-V)",
   "command.newProject": "Proyecto nuevo",
   "command.build": "Compilar",
   "command.run": "Ejecutar en zxv-sdl",

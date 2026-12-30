@@ -1,7 +1,7 @@
 {
   "name": "zxv",
   "displayName": "ZX-V",
-  "description": "ZX-V: los dos BASIC, compilar y ejecutar, el emulador dentro del editor y depurar C con GDB / ZX-V: both BASICs, build and run, the emulator inside the editor and C debugging with GDB",
+  "description": "ZX-V: los dos BASIC, compilar y ejecutar, el emulador dentro del editor y depurar C y ensamblador con GDB / ZX-V: both BASICs, build and run, the emulator inside the editor and C and assembly debugging with GDB",
   "version": "1.3.0",
   "publisher": "cronomantic",
   "license": "MIT",
@@ -70,6 +70,14 @@
         ],
         "firstLine": "^\\s*\\d+\\s",
         "configuration": "./language-configuration/zxv-basic.json"
+      },
+      {
+        "id": "zxv-asm",
+        "aliases": [
+          "%language.asm%",
+          "zxv-asm"
+        ],
+        "configuration": "./language-configuration/riscv-asm.json"
       }
     ],
     "grammars": [
@@ -82,6 +90,11 @@
         "language": "zxv-zxbasic",
         "scopeName": "source.zxbasic.zxv",
         "path": "./syntaxes/zxbasic.tmLanguage.json"
+      },
+      {
+        "language": "zxv-asm",
+        "scopeName": "source.zxv-asm",
+        "path": "./syntaxes/riscv-asm.tmLanguage.json"
       }
     ],
     "snippets": [
@@ -540,7 +553,7 @@
         "source": "gcc",
         "fileLocation": "absolute",
         "pattern": {
-          "regexp": "^(.*?):(\\d+):(\\d*):?\\s+(?:fatal\\s+)?(warning|error|note):\\s+(.*)$",
+          "regexp": "^(.*?):(\\d+):(\\d*):?\\s+(?:fatal\\s+)?([Ww]arning|[Ee]rror|note):\\s+(.*)$",
           "file": 1,
           "line": 2,
           "column": 3,
@@ -596,7 +609,8 @@
         "type": "zxv",
         "label": "ZX-V (GDB)",
         "languages": [
-          "c"
+          "c",
+          "zxv-asm"
         ],
         "configurationAttributes": {
           "launch": {
@@ -850,6 +864,9 @@
     "breakpoints": [
       {
         "language": "zxv-basic"
+      },
+      {
+        "language": "zxv-asm"
       }
     ]
   },

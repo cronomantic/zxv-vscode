@@ -1,5 +1,35 @@
 # Cambios / Changes
 
+## Sin publicar / Unreleased
+
+- «ZX-V: Proyecto nuevo» tiene un tipo más, **Ensamblador RISC-V (con el
+  SDK)**: `main.S`, el `Makefile` (que enlaza con el `zxv.ld` del SDK) y la
+  configuración «ZX-V: GDB».
+- En esos proyectos, los `.S` tienen su lenguaje, «Ensamblador RISC-V
+  (ZX-V)», con colores y con puntos de ruptura en el margen. Los `.S` de las
+  demás carpetas se quedan como estaban.
+- Defecto corregido: los errores del ensamblador de GNU (`main.S:12: Error:
+  ...`) no salían en el panel de problemas; tampoco los del ensamblador
+  dentro de un programa en C.
+- Defecto corregido: al depurar con GDB, pasar por encima (F10) de una
+  llamada al sistema se quedaba dentro de la ROM, sin código fuente ni pila.
+  Ahora sigue en la línea siguiente, en C y en ensamblador.
+
+---
+
+- "ZX-V: New project" has one more kind, **RISC-V assembly (with the SDK)**:
+  `main.S`, the `Makefile` (which links with the SDK's `zxv.ld`) and the
+  "ZX-V: GDB" configuration.
+- In those projects, `.S` files have their own language, "RISC-V assembly
+  (ZX-V)", with colours and with breakpoints in the margin. The `.S` files of
+  other folders stay as they were.
+- Fixed: the errors of the GNU assembler (`main.S:12: Error: ...`) did not
+  show up in the problems panel; neither did those of the assembly inside a C
+  program.
+- Fixed: when debugging with GDB, stepping over (F10) a system call stopped
+  inside the ROM, with no source and no call stack. Now it goes on to the next
+  line, in C and in assembly.
+
 ## 1.3.0
 
 - Con ZX-V 1.3.0: el núcleo web del panel y de «Publicar en la web», con el

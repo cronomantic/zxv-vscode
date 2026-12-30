@@ -4,7 +4,8 @@
 
 Programa para [ZX-V](https://zx-v.org/) desde VS Code: los
 dos BASIC con colores y snippets, compilar y ejecutar con las herramientas de
-ZX-V, el emulador dentro del editor y depurar programas en C con GDB.
+ZX-V, el emulador dentro del editor y depurar programas en C y en ensamblador
+con GDB.
 
 ![Un programa del BASIC de la ROM en marcha en el panel del emulador, junto a su código](images/screenshots/emulator.es.png)
 
@@ -92,17 +93,30 @@ carpeta lista para F5:
 | Tipo | Lo que trae |
 |---|---|
 | C | `main.c`, el `Makefile` de la guía del SDK (con `OPT=-Og` para depurar), `launch.json` con la configuración «ZX-V: GDB» y `c_cpp_properties.json` con las cabeceras del SDK para IntelliSense. Si no sabe dónde está el SDK, lo pregunta (y puede guardarlo en `zxv.sdkPath`). |
+| Ensamblador RISC-V | Lo mismo que el de C, con `main.S` en vez de `main.c`: un programa corto que llama a las rutinas del sistema con `ZXV_CALL`. El `Makefile` compila todos los `.S` de la carpeta (y los `.c`, si los hay: se pueden mezclar) y enlaza con el `zxv.ld` del SDK. |
 | BASIC de la ROM | `NOMBRE.bas` con números de línea y `zxv.basicDialect` en la carpeta |
 | ZX Basic | `NOMBRE.bas` con `#include <zxv.bas>` y un bucle a 60 imágenes por segundo con doble buffer |
 
 Luego la abre (en esta ventana, en otra o añadida al espacio de trabajo) con
 el fichero principal a la vista.
 
+En un proyecto de ensamblador, los `.S` se abren como **Ensamblador RISC-V
+(ZX-V)** (`zxv-asm`): colores para las instrucciones del procesador de ZX-V,
+los registros, las directivas, el preprocesador y los nombres `ZXV_` de
+`zxv.h`, y puntos de ruptura con un clic en el margen. Lo dice
+`files.associations` en el `.vscode/settings.json` del proyecto: los `.S` de
+tus demás carpetas se quedan como estaban. Para usarlo en una carpeta tuya
+(la del SDK, por ejemplo), pon lo mismo en la suya:
+
+```json
+"files.associations": { "*.S": "zxv-asm" }
+```
+
 ### Compilar y ejecutar
 
 | Orden | Qué hace |
 |---|---|
-| **ZX-V: Compilar** | C: `make` en la carpeta del `Makefile` (pasándole `SDK=` con `zxv.sdkPath`). En el SDK, un fichero de `examples/NOMBRE/` compila solo `build/NOMBRE.zxv`. ZX Basic: `zxbc --arch=zxv -o NOMBRE.zxv`. |
+| **ZX-V: Compilar** | C y ensamblador: `make` en la carpeta del `Makefile` (pasándole `SDK=` con `zxv.sdkPath`). En el SDK, un fichero de `examples/NOMBRE/` compila solo `build/NOMBRE.zxv`. ZX Basic: `zxbc --arch=zxv -o NOMBRE.zxv`. |
 | **ZX-V: Ejecutar en zxv-sdl** (F5 en el BASIC de la ROM) | Compila si hace falta y abre el programa en `zxv-sdl`, con su carpeta como tarjeta SD: `--sd CARPETA --type 'LOAD "programa.zxv"'` (con `: RUN` si es un listado). |
 | **ZX-V: Ejecutar en el editor** | Lo mismo, en el panel del emulador. |
 | **ZX-V: Ejecutar en la placa** | Lo mismo, en la máquina de verdad: manda el programa y los ficheros de su carpeta a la tarjeta por la tira J5 de la placa, con un adaptador USB-serie de 3,3 V y `zxv-link` (ZX-V 0.10 o posterior; [cómo se conecta](https://github.com/cronomantic/ZX-V/blob/main/docs/es/hardware/firmware.md#cargar-programas-desde-el-pc-j5)). Lo que ya está igual en la tarjeta no se vuelve a mandar. El puerto, `zxv.boardPort`: si está vacío, se elige la primera vez. |
@@ -114,8 +128,8 @@ o una cinta del Spectrum (`.tap`, `.tzx`). Si el `.zvb` o el `.tap` se grabó
 sin `LINE`, arranca con `GO TO 0` detrás del `LOAD`, que conserva las
 variables que se grabaron con él (`RUN` las borraría).
 
-Los errores de `gcc`, del enlazador y de `zxbc` van al panel de problemas
-(problem matchers `$zxv-gcc`, `$zxv-ld` y `$zxbc`). También hay tareas
+Los errores de `gcc`, del ensamblador, del enlazador y de `zxbc` van al panel
+de problemas (problem matchers `$zxv-gcc`, `$zxv-ld` y `$zxbc`). También hay tareas
 `"type": "zxv"` para `tasks.json`:
 
 ```json
@@ -198,7 +212,7 @@ Se vuelven a cargar al guardar el fichero (desde `zxv-gfx` o `zxv-tracker`,
 por ejemplo). Para ver los bytes, **Reabrir el editor con...** > Editor de
 texto.
 
-### Depurar C con GDB
+### Depurar C y ensamblador con GDB
 
 El emulador hace de servidor GDB (`zxv-sdl --gdb PUERTO`) y el depurador es
 el de la extensión [C/C++](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools)
@@ -217,6 +231,13 @@ Compila con `make`, lanza `zxv-sdl` con `--gdb` y el `.zxv` que hay junto al
 `.elf`, y conecta GDB (`cppdbg` con `miDebuggerServerAddress`). Al parar, se
 cierra el emulador. Para ver las variables paso a paso, compila con `-Og`
 (`EXTRA_CFLAGS=-Og` en `zxv.makeArgs`).
+
+«Paso a paso por procedimientos» (F10) pasa por encima de las llamadas al
+sistema (`zxv_cls`, `ZXV_CALL`...), que están en la ROM: la extensión le da a
+GDB un script (`data/zxv-gdb.py`) para que sepa volver de ella. En
+ensamblador, empieza por `.L` las etiquetas de dentro de una rutina
+(`.Lbucle:`): GDB toma las demás por funciones, y F10 se pierde al pasar de
+una a otra.
 
 ![Parado en un punto de ruptura de un programa en C, con sus variables locales y la pila de llamadas](images/screenshots/debug.es.png)
 

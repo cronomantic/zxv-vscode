@@ -1,22 +1,22 @@
 /*
  * newProject.ts - «ZX-V: Proyecto nuevo»: una carpeta lista para F5 con un
- * programa en C (con el Makefile de la guía del SDK, la configuración de
- * GDB y la de IntelliSense), en el BASIC de la ROM o en ZX Basic. Las
- * fuentes salen de templates/{es,en}/TIPO (en el idioma de VS Code); los
- * .vscode/*.json se escriben aquí.
+ * programa en C o en ensamblador (con el Makefile de la guía del SDK, la
+ * configuración de GDB y la de IntelliSense), en el BASIC de la ROM o en ZX
+ * Basic. Las fuentes salen de templates/{es,en}/TIPO (en el idioma de VS
+ * Code); los .vscode/*.json se escriben aquí.
  */
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import * as tools from './tools';
 
-export type ProjectKind = 'c' | 'basic' | 'zxbasic';
+export type ProjectKind = 'c' | 'asm' | 'basic' | 'zxbasic';
 
 export interface NewProjectOptions {
     kind?: ProjectKind;
     name?: string;
     parent?: string;        // la carpeta donde se crea la del proyecto
-    sdk?: string;           // C: la carpeta del SDK
+    sdk?: string;           // C y ensamblador: la carpeta del SDK
     open?: 'here' | 'new' | 'add' | 'none';
 }
 
@@ -24,6 +24,7 @@ const NAME = /^[A-Za-z][A-Za-z0-9_-]{0,31}$/;
 const PENDING = 'zxv.newProjectOpen';
 const MARCH = '-march=rv32imac_zicsr_zifencei_zba_zbb_zbs_zbkb_zcb';
 
+const usesSdk = (kind: ProjectKind) => kind === 'c' || kind === 'asm';
 const slash = (p: string) => p.replace(/\\/g, '/');
 
 export function validName(name: string): boolean {
@@ -78,7 +79,8 @@ export function createProject(ctx: vscode.ExtensionContext, kind: ProjectKind, n
     copyTemplate(path.join(ctx.extensionPath, 'templates', lang, kind), dir, vars);
     const vsc = path.join(dir, '.vscode');
     switch (kind) {
-    case 'c': {
+    case 'c':
+    case 'asm': {
         writeJson(path.join(vsc, 'launch.json'), {
             version: '0.2.0',
             configurations: [{
@@ -100,7 +102,12 @@ export function createProject(ctx: vscode.ExtensionContext, kind: ProjectKind, n
             }],
             version: 4,
         });
-        return { dir, main: path.join(dir, 'main.c') };
+        if (kind === 'c')
+            return { dir, main: path.join(dir, 'main.c') };
+        /* Solo aquí: los .S de los demás proyectos se quedan con la extensión
+         * que los tenga. */
+        writeJson(path.join(vsc, 'settings.json'), { 'files.associations': { '*.S': 'zxv-asm' } });
+        return { dir, main: path.join(dir, 'main.S') };
     }
     case 'basic':
         writeJson(path.join(vsc, 'settings.json'), { 'zxv.basicDialect': 'zxv-basic' });
@@ -139,6 +146,7 @@ async function newProject(ctx: vscode.ExtensionContext, opts: NewProjectOptions 
     if (!kind) {
         const items: (vscode.QuickPickItem & { value: ProjectKind })[] = [
             { label: vscode.l10n.t('C (with the SDK)'), description: 'make, GDB', value: 'c' },
+            { label: vscode.l10n.t('RISC-V assembly (with the SDK)'), description: 'make, GDB', value: 'asm' },
             { label: vscode.l10n.t('ZX-V BASIC (the ROM one)'), description: vscode.l10n.t('with line numbers'), value: 'basic' },
             { label: vscode.l10n.t('ZX Basic (Boriel)'), description: 'zxbc --arch=zxv, zxv.bas', value: 'zxbasic' },
         ];
@@ -149,7 +157,7 @@ async function newProject(ctx: vscode.ExtensionContext, opts: NewProjectOptions 
     }
     const name = opts.name ?? await vscode.window.showInputBox({
         prompt: vscode.l10n.t('The name of the program (and of its folder)'),
-        value: kind === 'c' ? vscode.l10n.t('hello') : vscode.l10n.t('game'),
+        value: usesSdk(kind) ? vscode.l10n.t('hello') : vscode.l10n.t('game'),
         validateInput: v => (validName(v) ? undefined
             : vscode.l10n.t('Letters, digits, - and _ (up to 32), starting with a letter.')),
     });
@@ -168,7 +176,7 @@ async function newProject(ctx: vscode.ExtensionContext, opts: NewProjectOptions 
         parent = pick[0].fsPath;
     }
     let sdk: string | undefined;
-    if (kind === 'c') {
+    if (usesSdk(kind)) {
         sdk = opts.sdk ?? await askSdk();
         if (!sdk)
             return undefined;

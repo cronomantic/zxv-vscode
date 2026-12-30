@@ -15,6 +15,8 @@ const need = [
     'media/web/play.css',
     'syntaxes/zxv-basic.tmLanguage.json',
     'syntaxes/zxbasic.tmLanguage.json',
+    'syntaxes/riscv-asm.tmLanguage.json',
+    'data/zxv-gdb.py',
 ];
 const missing = need.filter(f => !fs.existsSync(path.join(ROOT, f)));
 if (missing.length) {

@@ -39,6 +39,7 @@
   "Remember it (zxv.sdkPath)": "Recordarlo (zxv.sdkPath)",
   "Use {0} as the ZX-V SDK from now on?": "¿Usar {0} como el SDK de ZX-V a partir de ahora?",
   "C (with the SDK)": "C (con el SDK)",
+  "RISC-V assembly (with the SDK)": "Ensamblador RISC-V (con el SDK)",
   "ZX-V BASIC (the ROM one)": "El BASIC de ZX-V (el de la ROM)",
   "with line numbers": "con números de línea",
   "ZX Basic (Boriel)": "ZX Basic (Boriel)",

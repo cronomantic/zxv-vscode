@@ -1,4 +1,4 @@
-/* Las gramáticas generadas, con el mismo motor que VS Code (vscode-textmate y
+/* Las gramáticas (las generadas y la del ensamblador), con el mismo motor que VS Code (vscode-textmate y
  * oniguruma). */
 import * as assert from 'assert';
 import * as fs from 'fs';
@@ -19,7 +19,7 @@ before(async () => {
             createOnigString: (s: string) => new oniguruma.OnigString(s),
         }),
         loadGrammar: async scope => {
-            const file = { 'source.zxv-basic': 'zxv-basic', 'source.zxbasic.zxv': 'zxbasic' }[scope];
+            const file = { 'source.zxv-basic': 'zxv-basic', 'source.zxbasic.zxv': 'zxbasic', 'source.zxv-asm': 'riscv-asm' }[scope];
             if (!file)
                 return null;
             const p = path.join(ROOT, 'syntaxes', `${file}.tmLanguage.json`);
@@ -42,6 +42,7 @@ async function scopeOf(scope: string, line: string, text: string): Promise<strin
 }
 
 const rom = (line: string, text: string) => scopeOf('source.zxv-basic', line, text);
+const asm = (line: string, text: string) => scopeOf('source.zxv-asm', line, text);
 const zxb = (line: string, text: string) => scopeOf('source.zxbasic.zxv', line, text);
 
 describe('gramática del BASIC de la ROM', () => {
@@ -171,4 +172,48 @@ describe('los ejemplos de ZX-V se colorean sin que nada se quede sin cerrar', ()
             assert.ok(strings > 0);
         });
     }
+});
+
+describe('gramática del ensamblador', () => {
+    it('etiquetas, instrucciones, registros y números', async () => {
+        assert.match(await asm('main: addi sp, sp, -16', 'main'), /entity\.name\.label/);
+        assert.match(await asm('1:  lw a0, 12(sp)', '1'), /entity\.name\.label/);
+        assert.match(await asm('main: addi sp, sp, -16', 'addi'), /keyword\.mnemonic/);
+        assert.match(await asm('    amoswap.w.aq t0, t1, (a0)', 'amoswap.w.aq'), /keyword\.mnemonic/);
+        assert.match(await asm('    sh2add a0, a1, a2', 'sh2add'), /keyword\.mnemonic/);
+        assert.match(await asm('    sw s11, 0x10(sp)', 's11'), /variable\.language\.register/);
+        assert.match(await asm('    sw s11, 0x10(sp)', '0x10'), /constant\.numeric/);
+        assert.match(await asm('    csrr t0, mcycle', 'mcycle'), /register/);
+        assert.match(await asm('    bnez a0, 1b', '1b'), /constant\.numeric/);
+        assert.match(await asm('    lui a0, %hi(datos)', '%hi'), /keyword\.operator\.word/);
+    });
+
+    it('un nombre que empieza como una instrucción o un registro no lo es', async () => {
+        const count = async (line: string, re: RegExp) =>
+            (await tokens('source.zxv-asm', line)).filter(([, s]) => re.test(s)).length;
+        assert.strictEqual(await count('    j add_uno', /mnemonic/), 1);
+        assert.strictEqual(await count('    la a0, a0_copia', /register/), 1);
+        assert.strictEqual(await count('    li a0, x32', /register/), 1);
+    });
+
+    it('directivas, macros y preprocesador', async () => {
+        assert.match(await asm('    .section .rodata', '.section'), /keyword\.other\.directive/);
+        assert.match(await asm('    .asciz "Hola\\n"', '\\n'), /constant\.character\.escape/);
+        assert.match(await asm('    addi \\reg, \\reg, 1', '\\reg'), /variable\.parameter/);
+        assert.match(await asm('#include "zxv.h"', '#include'), /keyword\.control\.directive/);
+        assert.match(await asm('#define VIDAS 3', 'VIDAS'), /entity\.name\.function/);
+        assert.match(await asm('#define VIDAS 3', '3'), /constant\.numeric/);
+    });
+
+    it('lo de ZX-V: las llamadas y las constantes', async () => {
+        assert.match(await asm('    ZXV_CALL(ZXV_API_CLS)   # borra', 'ZXV_CALL'), /support\.function\.zxv/);
+        assert.match(await asm('    ZXV_CALL(ZXV_API_CLS)   # borra', 'ZXV_API_CLS'), /support\.constant\.zxv/);
+    });
+
+    it('los comentarios', async () => {
+        assert.match(await asm('    ret   # li a0, 0', '# li a0, 0'), /comment\.line/);
+        assert.match(await asm('    ret   // fin', '// fin'), /comment\.line/);
+        assert.match(await asm('    ret   /* fin */', 'fin'), /comment\.block/);
+        assert.match(await asm('# un comentario', '# un comentario'), /comment\.line/);
+    });
 });

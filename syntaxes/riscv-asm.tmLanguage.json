@@ -1,0 +1,200 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "RISC-V assembly (ZX-V)",
+  "scopeName": "source.zxv-asm",
+  "comment": "El ensamblador de GNU con el preprocesador de C (.S), para el procesador de ZX-V. Escrita a mano (no la hace gen-grammars.mjs).",
+  "patterns": [
+    {
+      "include": "#all"
+    }
+  ],
+  "repository": {
+    "all": {
+      "patterns": [
+        {
+          "include": "#preprocessor"
+        },
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#char"
+        },
+        {
+          "include": "#label"
+        },
+        {
+          "include": "#directive"
+        },
+        {
+          "include": "#relocation"
+        },
+        {
+          "include": "#zxv"
+        },
+        {
+          "include": "#register"
+        },
+        {
+          "include": "#instruction"
+        },
+        {
+          "include": "#parameter"
+        },
+        {
+          "include": "#number"
+        },
+        {
+          "include": "#operator"
+        }
+      ]
+    },
+    "comment": {
+      "patterns": [
+        {
+          "begin": "/\\*",
+          "end": "\\*/",
+          "name": "comment.block.riscv-asm"
+        },
+        {
+          "match": "//.*$",
+          "name": "comment.line.double-slash.riscv-asm"
+        },
+        {
+          "match": "#.*$",
+          "name": "comment.line.number-sign.riscv-asm"
+        }
+      ]
+    },
+    "preprocessor": {
+      "begin": "^\\s*(#\\s*(?:include|define|undef|if|ifdef|ifndef|elif|else|endif|error|warning|pragma|line)\\b)",
+      "end": "(?<!\\\\)$",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.directive.riscv-asm"
+        }
+      },
+      "name": "meta.preprocessor.riscv-asm",
+      "patterns": [
+        {
+          "begin": "/\\*",
+          "end": "\\*/",
+          "name": "comment.block.riscv-asm"
+        },
+        {
+          "match": "//.*$",
+          "name": "comment.line.double-slash.riscv-asm"
+        },
+        {
+          "match": "(?<=include)\\s*<[^>]*>",
+          "name": "string.quoted.other.lt-gt.include.riscv-asm"
+        },
+        {
+          "match": "(?<=define)\\s+([A-Za-z_]\\w*)",
+          "captures": {
+            "1": {
+              "name": "entity.name.function.preprocessor.riscv-asm"
+            }
+          }
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#char"
+        },
+        {
+          "include": "#directive"
+        },
+        {
+          "include": "#relocation"
+        },
+        {
+          "include": "#zxv"
+        },
+        {
+          "include": "#register"
+        },
+        {
+          "include": "#instruction"
+        },
+        {
+          "include": "#number"
+        },
+        {
+          "include": "#operator"
+        }
+      ]
+    },
+    "string": {
+      "begin": "\"",
+      "end": "\"",
+      "name": "string.quoted.double.riscv-asm",
+      "patterns": [
+        {
+          "match": "\\\\(?:[0-7]{1,3}|x[0-9A-Fa-f]+|.)",
+          "name": "constant.character.escape.riscv-asm"
+        }
+      ]
+    },
+    "char": {
+      "match": "'(?:\\\\.|[^\\\\'])'",
+      "name": "string.quoted.single.riscv-asm"
+    },
+    "label": {
+      "comment": "Una etiqueta (nombre: o 1:) al principio de la línea, también con parámetros de macro.",
+      "match": "^\\s*([A-Za-z_.$\\\\][\\w.$\\\\@]*|\\d+)\\s*(:)",
+      "captures": {
+        "1": {
+          "name": "entity.name.label.riscv-asm"
+        },
+        "2": {
+          "name": "punctuation.separator.label.riscv-asm"
+        }
+      }
+    },
+    "directive": {
+      "match": "(?<![\\w.$\\\\])\\.(?!L)[A-Za-z_][\\w.]*",
+      "name": "keyword.other.directive.riscv-asm"
+    },
+    "relocation": {
+      "match": "%(?:hi|lo|pcrel_hi|pcrel_lo|tprel_hi|tprel_lo|tprel_add)\\b",
+      "name": "keyword.operator.word.riscv-asm"
+    },
+    "zxv": {
+      "patterns": [
+        {
+          "match": "(?<![\\w.$])ZXV_[A-Z0-9_]+(?=\\s*\\()",
+          "name": "support.function.zxv.riscv-asm"
+        },
+        {
+          "match": "(?<![\\w.$])ZXV_[A-Z0-9_]+",
+          "name": "support.constant.zxv.riscv-asm"
+        }
+      ]
+    },
+    "register": {
+      "match": "(?<![\\w.$\\\\])(?:x(?:[12]?[0-9]|3[01])|zero|ra|sp|gp|tp|fp|t[0-6]|s(?:1[01]|[0-9])|a[0-7]|m(?:status|isa|ie|ip|tvec|scratch|epc|cause|tval|hartid|cycleh?|instreth?|countinhibit)|(?:cycle|time|instret)h?)(?![\\w.$])",
+      "name": "variable.language.register.riscv-asm"
+    },
+    "instruction": {
+      "match": "(?<![\\w.$\\\\])(?:rdinstreth|rdinstret|rdcycleh|fence\\.i|rdcycle|rdtimeh|csrrci|csrrsi|csrrwi|ebreak|mulhsu|rdtime|sext\\.b|sext\\.h|sh1add|sh2add|sh3add|zext\\.b|zext\\.h|auipc|bclri|bexti|binvi|brev8|bseti|csrci|csrrc|csrrs|csrrw|csrsi|csrwi|ecall|fence|mulhu|orc\\.b|packh|sltiu|unimp|unzip|addi|andi|andn|bclr|beqz|bext|bgeu|bgez|bgtu|bgtz|binv|bleu|blez|bltu|bltz|bnez|bset|call|cpop|csrc|csrr|csrs|csrw|divu|jalr|lr\\.w|maxu|minu|mret|mulh|pack|remu|rev8|rori|sc\\.w|seqz|sgtu|sgtz|slli|slti|sltu|sltz|snez|srai|srli|tail|xnor|xori|add|and|beq|bge|bgt|ble|blt|bne|clz|ctz|div|jal|lbu|lhu|lla|lui|max|min|mul|neg|nop|not|ori|orn|rem|ret|rol|ror|sgt|sll|slt|sra|srl|sub|wfi|xor|zip|jr|la|lb|lh|li|lw|mv|or|sb|sh|sw|j|amo(?:swap|add|xor|and|or|minu?|maxu?)\\.w|c\\.[a-z0-9.]+|cm\\.[a-z0-9]+)(?:(?<=\\.w)\\.(?:aqrl|aq|rl))?(?![\\w.$])",
+      "name": "keyword.mnemonic.riscv-asm"
+    },
+    "parameter": {
+      "match": "\\\\(?:[A-Za-z_]\\w*|@|\\(\\))",
+      "name": "variable.parameter.riscv-asm"
+    },
+    "number": {
+      "match": "(?<![\\w.$])(?:0[xX][0-9A-Fa-f]+[uUlL]*|0[bB][01]+|\\d+[bf](?!\\w)|\\d+[uUlL]*)(?!\\w)",
+      "name": "constant.numeric.riscv-asm"
+    },
+    "operator": {
+      "match": "<<|>>|[=!<>]=|&&|\\|\\||[-+*/%&|^~!<>=]",
+      "name": "keyword.operator.riscv-asm"
+    }
+  }
+}
