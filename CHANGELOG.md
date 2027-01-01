@@ -1,7 +1,11 @@
 # Cambios / Changes
 
-## Sin publicar / Unreleased
+## 1.4.0
 
+- Con ZX-V 1.4.0: el núcleo web del panel y de «Publicar en la web», con el
+  gestor de ficheros de la ROM (`fileman`) y con el texto de los programas
+  nativos que ya no baja de fila hasta el carácter siguiente, como en el
+  Spectrum.
 - «ZX-V: Proyecto nuevo» tiene un tipo más, **Ensamblador RISC-V (con el
   SDK)**: `main.S`, el `Makefile` (que enlaza con el `zxv.ld` del SDK) y la
   configuración «ZX-V: GDB».
@@ -17,6 +21,9 @@
 
 ---
 
+- With ZX-V 1.4.0: the web core of the panel and of «Publish on the web»,
+  with the ROM's file manager (`fileman`) and with the text of native programs
+  no longer moving down a row until the next character, as on the Spectrum.
 - "ZX-V: New project" has one more kind, **RISC-V assembly (with the SDK)**:
   `main.S`, the `Makefile` (which links with the SDK's `zxv.ld`) and the
   "ZX-V: GDB" configuration.

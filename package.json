@@ -2,7 +2,7 @@
   "name": "zxv",
   "displayName": "ZX-V",
   "description": "ZX-V: los dos BASIC, compilar y ejecutar, el emulador dentro del editor y depurar C y ensamblador con GDB / ZX-V: both BASICs, build and run, the emulator inside the editor and C and assembly debugging with GDB",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "publisher": "cronomantic",
   "license": "MIT",
   "icon": "images/icon.png",
